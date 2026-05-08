@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FRAME — Editing Courses & Presets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black: #0a0a0a;
+  --off-black: #111111;
+  --dark: #161616;
+  --panel: #1c1c1c;
+  --border: rgba(255,255,255,0.07);
+  --white: #f0ede8;
+  --muted: rgba(240,237,232,0.45);
+  --orange: #ff5c1a;
+  --orange-dim: rgba(255,92,26,0.12);
+  --orange-glow: rgba(255,92,26,0.25);
+  --teal: #00c9a0;
+  --teal-dim: rgba(0,201,160,0.1);
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ── CUSTOM CURSOR ── */
+.cursor {
+  position: fixed;
+  width: 10px; height: 10px;
+  background: var(--orange);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transition: transform 0.15s, opacity 0.15s;
+  transform: translate(-50%, -50%);
+}
+.cursor-ring {
+  position: fixed;
+  width: 36px; height: 36px;
+  border: 1px solid rgba(255,92,26,0.5);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transition: transform 0.35s cubic-bezier(0.4,0,0.2,1), width 0.3s, height 0.3s, border-color 0.3s;
+  transform: translate(-50%, -50%);
+}
+body:has(a:hover) .cursor-ring, body:has(button:hover) .cursor-ring {
+  width: 60px; height: 60px;
+  border-color: var(--orange);
+}
+
+/* ── GRAIN ── */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9997;
+  opacity: 0.5;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 500;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.8rem 4rem;
+  transition: background 0.4s, padding 0.4s, border-color 0.4s;
+  border-bottom: 1px solid transparent;
+}
+nav.scrolled {
+  background: rgba(10,10,10,0.92);
+  backdrop-filter: blur(16px);
+  padding: 1.2rem 4rem;
+  border-bottom-color: var(--border);
+}
+.nav-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2rem;
+  letter-spacing: 0.12em;
+  color: var(--white);
+  text-decoration: none;
+}
+.nav-logo span { color: var(--orange); }
+.nav-links { display: flex; gap: 2.5rem; list-style: none; align-items: center; }
+.nav-links a {
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.25s;
+}
+.nav-links a:hover { color: var(--white); }
+.nav-btn {
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  background: var(--orange);
+  color: var(--black);
+  padding: 0.65rem 1.6rem;
+  text-decoration: none;
+  font-weight: 500;
+  transition: opacity 0.25s;
+  display: inline-block;
+}
+.nav-btn:hover { opacity: 0.85; }
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 4rem 5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Animated gradient bg */
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background: var(--black);
+  overflow: hidden;
+}
+.hero-bg::before {
+  content: '';
+  position: absolute;
+  top: -20%; right: -10%;
+  width: 70%; height: 80%;
+  background: radial-gradient(ellipse, rgba(255,92,26,0.18) 0%, transparent 65%);
+  animation: bgPulse 8s ease-in-out infinite alternate;
+}
+.hero-bg::after {
+  content: '';
+  position: absolute;
+  bottom: -20%; left: -10%;
+  width: 60%; height: 70%;
+  background: radial-gradient(ellipse, rgba(0,201,160,0.08) 0%, transparent 65%);
+  animation: bgPulse2 10s ease-in-out infinite alternate;
+}
+@keyframes bgPulse { 0% { transform: scale(1) translate(0,0); } 100% { transform: scale(1.15) translate(3%,5%); } }
+@keyframes bgPulse2 { 0% { transform: scale(1) translate(0,0); } 100% { transform: scale(1.2) translate(-3%,-5%); } }
+
+/* Grid lines */
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+}
+
+.hero-counter {
+  position: absolute;
+  top: 9rem; right: 4rem;
+  text-align: right;
+}
+.hero-counter-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 5rem;
+  color: var(--orange);
+  line-height: 1;
+  opacity: 0.15;
+}
+.hero-counter-label {
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hero-tag {
+  font-size: 0.65rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--orange);
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.hero-tag::before { content: ''; display: block; width: 2rem; height: 1px; background: var(--orange); }
+
+.hero-h1 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(5rem, 11vw, 13rem);
+  line-height: 0.9;
+  letter-spacing: 0.02em;
+  margin-bottom: 2.5rem;
+  position: relative;
+  z-index: 2;
+}
+.hero-h1 .outline {
+  -webkit-text-stroke: 1px rgba(240,237,232,0.25);
+  color: transparent;
+}
+.hero-h1 .accent { color: var(--orange); }
+
+.hero-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  position: relative;
+  z-index: 2;
+}
+.hero-desc {
+  font-size: 0.88rem;
+  line-height: 1.9;
+  color: var(--muted);
+  max-width: 38ch;
+}
+.hero-desc strong { color: var(--white); font-weight: 400; }
+.hero-actions { display: flex; gap: 1rem; align-items: center; flex-shrink: 0; }
+.btn-orange {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: var(--orange);
+  color: var(--black);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  padding: 1rem 2rem;
+  text-decoration: none;
+  transition: transform 0.2s, box-shadow 0.2s;
+  border: none;
+  cursor: none;
+}
+.btn-orange:hover { transform: translateY(-2px); box-shadow: 0 8px 30px var(--orange-glow); }
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--white);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  padding: 1rem 2rem;
+  text-decoration: none;
+  border: 1px solid var(--border);
+  transition: border-color 0.25s, background 0.25s;
+  cursor: none;
+}
+.btn-ghost:hover { border-color: rgba(255,255,255,0.25); background: rgba(255,255,255,0.04); }
+
+.hero-scroll {
+  position: absolute;
+  bottom: 3rem; left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  z-index: 2;
+}
+.hero-scroll span {
+  font-size: 0.55rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.scroll-dot {
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(to bottom, var(--orange), transparent);
+  animation: scrollDot 1.8s ease-in-out infinite;
+}
+@keyframes scrollDot { 0%,100%{opacity:0;transform:scaleY(0);transform-origin:top} 50%{opacity:1;transform:scaleY(1);transform-origin:top} }
+
+/* ── MARQUEE ── */
+.marquee-bar {
+  background: var(--orange);
+  padding: 0.8rem 0;
+  overflow: hidden;
+  position: relative;
+}
+.marquee-inner {
+  display: flex;
+  gap: 0;
+  animation: marquee 20s linear infinite;
+  width: max-content;
+}
+.marquee-item {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.1rem;
+  letter-spacing: 0.15em;
+  color: var(--black);
+  padding: 0 2.5rem;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+.marquee-dot { color: var(--black); opacity: 0.4; }
+@keyframes marquee { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+/* ── BEFORE/AFTER SHOWCASE ── */
+.showcase {
+  padding: 6rem 4rem;
+  position: relative;
+}
+.section-eyebrow {
+  font-size: 0.62rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--orange);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.section-eyebrow::after { content: ''; flex: 0 0 2rem; height: 1px; background: var(--orange); opacity: 0.5; }
+.section-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(2.2rem, 4vw, 3.8rem);
+  font-weight: 400;
+  line-height: 1.1;
+  margin-bottom: 0.8rem;
+}
+.section-title em { font-style: italic; color: var(--orange); }
+.section-sub {
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.9;
+  max-width: 50ch;
+  margin-bottom: 3.5rem;
+}
+
+.ba-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5px;
+  background: var(--border);
+}
+.ba-item {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4/5;
+  background: var(--panel);
+  cursor: none;
+}
+.ba-item:hover .ba-after { opacity: 1; }
+.ba-item:hover .ba-label-before { opacity: 0; }
+.ba-item:hover .ba-label-after { opacity: 1; }
+
+/* Simulated photo placeholders with color grading effects */
+.ba-before, .ba-after {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  transition: opacity 0.5s cubic-bezier(0.4,0,0.2,1);
+}
+.ba-before {
+  background: linear-gradient(165deg, #2a2520 0%, #1a1510 40%, #0e0b08 100%);
+}
+.ba-before::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 50%, rgba(0,0,0,0.5) 100%);
+}
+/* Stylized "photo" shapes */
+.ba-before .photo-shape {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.ba-item:nth-child(1) .ba-before { background: linear-gradient(145deg, #3d2b1f 0%, #251a12 50%, #111 100%); }
+.ba-item:nth-child(2) .ba-before { background: linear-gradient(165deg, #1e2a2a 0%, #121e1e 50%, #080e0e 100%); }
+.ba-item:nth-child(3) .ba-before { background: linear-gradient(155deg, #2a2020 0%, #1a1414 50%, #0d0909 100%); }
+
+.ba-after {
+  opacity: 0;
+}
+.ba-item:nth-child(1) .ba-after { background: linear-gradient(145deg, #ff8c42 0%, #c45a20 35%, #7a3010 70%, #3a1005 100%); }
+.ba-item:nth-child(2) .ba-after { background: linear-gradient(165deg, #42c4b0 0%, #20897a 35%, #0e5048 70%, #052520 100%); }
+.ba-item:nth-child(3) .ba-after { background: linear-gradient(155deg, #f5c842 0%, #c49820 35%, #7a6010 70%, #3a2a05 100%); }
+
+/* Abstract shapes inside photo cards */
+.ba-before::after, .ba-after::after {
+  content: '';
+  position: absolute;
+  width: 55%;
+  height: 75%;
+  top: 10%; left: 20%;
+  border-radius: 40% 60% 55% 45% / 45% 55% 45% 55%;
+  opacity: 0.15;
+  background: rgba(255,255,255,0.3);
+}
+
+.ba-label {
+  position: absolute;
+  top: 1rem; left: 1rem;
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.6rem;
+  font-weight: 500;
+  transition: opacity 0.4s;
+  z-index: 2;
+}
+.ba-label-before { background: rgba(255,255,255,0.1); color: var(--white); }
+.ba-label-after { background: var(--orange); color: var(--black); opacity: 0; }
+.ba-preset-name {
+  position: absolute;
+  bottom: 1.2rem; left: 1.2rem;
+  right: 1.2rem;
+  z-index: 2;
+}
+.ba-preset-name h4 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.4rem;
+  letter-spacing: 0.08em;
+  color: var(--white);
+  margin-bottom: 0.2rem;
+}
+.ba-preset-name span {
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(240,237,232,0.55);
+}
+.ba-hover-hint {
+  position: absolute;
+  bottom: 1.2rem; right: 1.2rem;
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  z-index: 2;
+  transition: opacity 0.3s;
+}
+.ba-item:hover .ba-hover-hint { opacity: 0; }
+
+/* ── PRESETS SHOP ── */
+.shop {
+  padding: 6rem 4rem;
+  background: var(--off-black);
+  border-top: 1px solid var(--border);
+}
+.shop-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 3rem;
+}
+.filter-tabs {
+  display: flex;
+  gap: 0.5rem;
+}
+.filter-tab {
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--border);
+  padding: 0.5rem 1.2rem;
+  cursor: none;
+  transition: all 0.25s;
+  font-family: 'DM Sans', sans-serif;
+}
+.filter-tab.active, .filter-tab:hover { background: var(--orange-dim); border-color: var(--orange); color: var(--orange); }
+
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+.product-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  transition: border-color 0.3s, transform 0.3s;
+  position: relative;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.5s, transform 0.5s, border-color 0.3s;
+  cursor: none;
+}
+.product-card.visible { opacity: 1; transform: translateY(0); }
+.product-card:hover { border-color: rgba(255,92,26,0.35); }
+
+.product-thumb {
+  aspect-ratio: 4/3;
+  position: relative;
+  overflow: hidden;
+}
+.product-thumb-bg {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.5s;
+}
+.product-card:hover .product-thumb-bg { transform: scale(1.04); }
+.product-card:nth-child(1) .product-thumb-bg { background: linear-gradient(135deg, #ff5c1a22 0%, #ff8c4222 50%, #1a0a0022 100%), linear-gradient(225deg, #ff5c1a 0%, #7a2a08 100%); }
+.product-card:nth-child(2) .product-thumb-bg { background: linear-gradient(135deg, #00c9a022 0%, #42c4b022 50%, #00141022 100%), linear-gradient(225deg, #00c9a0 0%, #006050 100%); }
+.product-card:nth-child(3) .product-thumb-bg { background: linear-gradient(135deg, #c8a84222 0%, #f5c84222 50%, #14100022 100%), linear-gradient(225deg, #c8a842 0%, #604e10 100%); }
+.product-card:nth-child(4) .product-thumb-bg { background: linear-gradient(135deg, #a842c822 0%, #c87af022 50%, #14001422 100%), linear-gradient(225deg, #a842c8 0%, #5c0a70 100%); }
+.product-card:nth-child(5) .product-thumb-bg { background: linear-gradient(135deg, #4278c822 0%, #42a0f022 50%, #00081422 100%), linear-gradient(225deg, #4278c8 0%, #0a2050 100%); }
+.product-card:nth-child(6) .product-thumb-bg { background: linear-gradient(135deg, #c8504222 0%, #f0804222 50%, #14020022 100%), linear-gradient(225deg, #c85042 0%, #601808 100%); }
+
+/* Abstract preview shape in thumb */
+.product-thumb::before {
+  content: '';
+  position: absolute;
+  width: 60%; height: 70%;
+  top: 15%; left: 20%;
+  border-radius: 30% 70% 60% 40% / 50% 40% 60% 50%;
+  background: rgba(255,255,255,0.08);
+  z-index: 1;
+}
+.product-thumb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 40%, rgba(0,0,0,0.6) 100%);
+  z-index: 1;
+}
+
+.product-badge {
+  position: absolute;
+  top: 1rem; right: 1rem;
+  z-index: 2;
+  font-size: 0.55rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.6rem;
+  font-weight: 500;
+}
+.badge-new { background: var(--teal); color: var(--black); }
+.badge-best { background: var(--orange); color: var(--black); }
+.badge-sale { background: rgba(255,255,255,0.15); color: var(--white); }
+
+.product-body { padding: 1.5rem; }
+.product-type {
+  font-size: 0.58rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--orange);
+  margin-bottom: 0.4rem;
+}
+.product-name {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.25rem;
+  margin-bottom: 0.5rem;
+  line-height: 1.2;
+}
+.product-desc {
+  font-size: 0.73rem;
+  color: var(--muted);
+  line-height: 1.7;
+  margin-bottom: 1.2rem;
+}
+.product-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.2rem;
+}
+.product-price {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.8rem;
+  letter-spacing: 0.05em;
+  color: var(--white);
+  line-height: 1;
+}
+.product-price .old {
+  font-size: 1rem;
+  color: var(--muted);
+  text-decoration: line-through;
+  margin-right: 0.4rem;
+}
+.product-rating {
+  display: flex;
+  gap: 0.15rem;
+  align-items: center;
+}
+.star { color: var(--orange); font-size: 0.7rem; }
+.rating-count { font-size: 0.65rem; color: var(--muted); margin-left: 0.3rem; }
+.product-includes {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.3rem;
+}
+.include-tag {
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+.btn-add {
+  width: 100%;
+  background: var(--orange);
+  color: var(--black);
+  border: none;
+  padding: 0.85rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-family: 'DM Sans', sans-serif;
+  cursor: none;
+  transition: opacity 0.25s, transform 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.btn-add::after {
+  content: '✓ Added';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--teal);
+  color: var(--black);
+  transform: translateY(100%);
+  transition: transform 0.3s;
+}
+.btn-add.added::after { transform: translateY(0); }
+.btn-add:hover { opacity: 0.9; }
+
+/* ── COURSE SECTION ── */
+.course-section {
+  padding: 6rem 4rem;
+  position: relative;
+  overflow: hidden;
+}
+.course-section::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 50%; height: 100%;
+  background: radial-gradient(ellipse at 80% 50%, rgba(255,92,26,0.08) 0%, transparent 65%);
+  pointer-events: none;
+}
+.course-layout {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 5rem;
+  align-items: center;
+}
+.course-visual {
+  position: relative;
+}
+.course-card-main {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  position: relative;
+}
+.course-thumb {
+  aspect-ratio: 16/10;
+  background: linear-gradient(135deg, #1a0a00 0%, #3d1a08 40%, #7a3010 70%, #ff5c1a 100%);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.course-thumb::before {
+  content: '▶';
+  width: 4rem; height: 4rem;
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  color: var(--white);
+  position: absolute;
+  z-index: 2;
+  transition: background 0.3s, transform 0.3s;
+}
+.course-card-main:hover .course-thumb::before {
+  background: var(--orange);
+  transform: scale(1.1);
+}
+/* Decorative lines */
+.course-thumb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(90deg, transparent, transparent 79px, rgba(255,255,255,0.04) 80px),
+    repeating-linear-gradient(0deg, transparent, transparent 59px, rgba(255,255,255,0.04) 60px);
+}
+.course-progress-bar {
+  position: absolute;
+  bottom: 0; left: 0;
+  height: 3px;
+  width: 40%;
+  background: var(--orange);
+}
+.course-info { padding: 1.5rem; }
+.course-info h4 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.1rem;
+  margin-bottom: 0.4rem;
+}
+.course-info p { font-size: 0.72rem; color: var(--muted); line-height: 1.7; }
+
+.floating-stat {
+  position: absolute;
+  background: var(--black);
+  border: 1px solid var(--border);
+  padding: 1rem 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  animation: float 5s ease-in-out infinite;
+}
+.floating-stat:nth-child(2) {
+  top: -1.5rem; right: -1.5rem;
+  animation-delay: -2s;
+}
+.floating-stat:nth-child(3) {
+  bottom: -1.5rem; left: -1.5rem;
+  animation-delay: -1s;
+}
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+.fs-icon {
+  width: 2.2rem; height: 2.2rem;
+  background: var(--orange-dim);
+  border: 1px solid var(--orange);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+.fs-info { font-size: 0.65rem; line-height: 1.5; }
+.fs-info strong { display: block; font-size: 1rem; font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.05em; color: var(--white); line-height: 1; margin-bottom: 0.1rem; }
+.fs-info span { color: var(--muted); }
+
+.course-content { }
+.curriculum { margin-top: 2.5rem; }
+.curriculum-item {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.2s;
+}
+.curriculum-item:first-child { border-top: 1px solid var(--border); }
+.ci-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.2rem;
+  color: var(--orange);
+  opacity: 0.4;
+  min-width: 2rem;
+  letter-spacing: 0.05em;
+}
+.ci-info { flex: 1; }
+.ci-info h5 { font-size: 0.82rem; font-weight: 400; margin-bottom: 0.15rem; }
+.ci-info p { font-size: 0.65rem; color: var(--muted); }
+.ci-duration {
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  font-family: 'Bebas Neue', sans-serif;
+  letter-spacing: 0.1em;
+}
+.ci-lock { color: var(--muted); font-size: 0.7rem; }
+
+.course-cta-box {
+  margin-top: 2.5rem;
+  padding: 2rem;
+  background: linear-gradient(135deg, var(--orange-dim), transparent);
+  border: 1px solid rgba(255,92,26,0.2);
+}
+.course-price-block {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+.course-price-main {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 3.5rem;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  color: var(--white);
+}
+.course-price-old {
+  font-size: 1.2rem;
+  color: var(--muted);
+  text-decoration: line-through;
+  font-family: 'Bebas Neue', sans-serif;
+}
+.course-price-save {
+  font-size: 0.65rem;
+  background: var(--orange);
+  color: var(--black);
+  padding: 0.2rem 0.5rem;
+  font-weight: 500;
+}
+.course-cta-box p { font-size: 0.72rem; color: var(--muted); line-height: 1.7; margin-bottom: 1.5rem; }
+
+/* ── TESTIMONIALS ── */
+.testimonials {
+  padding: 6rem 4rem;
+  background: var(--off-black);
+  border-top: 1px solid var(--border);
+}
+.testi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin-top: 3.5rem;
+}
+.testi-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 2rem;
+  position: relative;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.5s, transform 0.5s;
+}
+.testi-card.visible { opacity: 1; transform: translateY(0); }
+.testi-card::before {
+  content: '"';
+  font-family: 'DM Serif Display', serif;
+  font-size: 5rem;
+  color: var(--orange);
+  opacity: 0.12;
+  position: absolute;
+  top: 1rem; right: 1.5rem;
+  line-height: 1;
+}
+.testi-stars { display: flex; gap: 2px; margin-bottom: 1rem; }
+.testi-text { font-size: 0.82rem; line-height: 1.85; color: rgba(240,237,232,0.75); margin-bottom: 1.5rem; font-style: italic; }
+.testi-author { display: flex; align-items: center; gap: 0.8rem; }
+.testi-avatar {
+  width: 2.5rem; height: 2.5rem;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+.av1 { background: linear-gradient(135deg, #ff5c1a, #7a2a08); }
+.av2 { background: linear-gradient(135deg, #00c9a0, #005048); }
+.av3 { background: linear-gradient(135deg, #c8a842, #604e10); }
+.testi-name { font-size: 0.78rem; font-weight: 500; }
+.testi-handle { font-size: 0.65rem; color: var(--muted); }
+
+/* ── FAQ ── */
+.faq-section {
+  padding: 6rem 4rem;
+}
+.faq-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 5rem;
+  align-items: start;
+}
+.faq-list { }
+.faq-item {
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+.faq-q {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.2rem 0;
+  cursor: none;
+  font-size: 0.85rem;
+  font-weight: 400;
+  transition: color 0.25s;
+}
+.faq-q:hover { color: var(--orange); }
+.faq-toggle {
+  width: 1.5rem; height: 1.5rem;
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.9rem;
+  color: var(--muted);
+  flex-shrink: 0;
+  transition: background 0.25s, border-color 0.25s, color 0.25s, transform 0.25s;
+}
+.faq-item.open .faq-toggle { background: var(--orange); border-color: var(--orange); color: var(--black); transform: rotate(45deg); }
+.faq-a {
+  max-height: 0;
+  overflow: hidden;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.85;
+  transition: max-height 0.4s cubic-bezier(0.4,0,0.2,1), padding 0.4s;
+  padding-bottom: 0;
+}
+.faq-item.open .faq-a { max-height: 200px; padding-bottom: 1.2rem; }
+
+/* ── BUNDLE CTA ── */
+.bundle-cta {
+  margin: 0 4rem 6rem;
+  background: linear-gradient(135deg, #1a0a00, #2a1008);
+  border: 1px solid rgba(255,92,26,0.25);
+  padding: 4rem;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3rem;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+.bundle-cta::before {
+  content: '';
+  position: absolute;
+  top: -50%; right: -10%;
+  width: 50%; height: 200%;
+  background: radial-gradient(ellipse, rgba(255,92,26,0.12) 0%, transparent 60%);
+}
+.bundle-cta-tag {
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--orange);
+  margin-bottom: 0.8rem;
+}
+.bundle-cta h2 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2.5rem, 4vw, 4rem);
+  letter-spacing: 0.04em;
+  line-height: 0.95;
+  margin-bottom: 1rem;
+}
+.bundle-cta p { font-size: 0.82rem; color: var(--muted); line-height: 1.8; max-width: 50ch; }
+.bundle-price-block { text-align: right; flex-shrink: 0; }
+.bundle-price {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 5rem;
+  line-height: 1;
+  color: var(--orange);
+}
+.bundle-price-old {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2rem;
+  color: var(--muted);
+  text-decoration: line-through;
+  display: block;
+  margin-bottom: 0.3rem;
+}
+.bundle-price-save {
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--teal);
+  display: block;
+  margin-bottom: 1.5rem;
+}
+
+/* ── FOOTER ── */
+footer {
+  background: var(--off-black);
+  border-top: 1px solid var(--border);
+  padding: 3rem 4rem 2rem;
+}
+.footer-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1.5rem;
+}
+.footer-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.8rem;
+  letter-spacing: 0.12em;
+  color: var(--white);
+}
+.footer-logo span { color: var(--orange); }
+.footer-links-row { display: flex; gap: 2rem; }
+.footer-links-row a {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.25s;
+}
+.footer-links-row a:hover { color: var(--orange); }
+.footer-social { display: flex; gap: 0.8rem; }
+.footer-social a {
+  width: 2.2rem; height: 2.2rem;
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-decoration: none;
+  transition: border-color 0.25s, color 0.25s;
+}
+.footer-social a:hover { border-color: var(--orange); color: var(--orange); }
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.footer-copy { font-size: 0.65rem; color: rgba(240,237,232,0.2); letter-spacing: 0.06em; }
+.footer-made { font-size: 0.65rem; color: rgba(240,237,232,0.2); }
+.footer-made span { color: var(--orange); }
+
+/* ── CART TOAST ── */
+.cart-toast {
+  position: fixed;
+  bottom: 2rem; right: 2rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--orange);
+  padding: 1rem 1.5rem;
+  z-index: 600;
+  transform: translateX(120%);
+  transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+  min-width: 260px;
+}
+.cart-toast.show { transform: translateX(0); }
+.ct-title { font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--orange); margin-bottom: 0.3rem; }
+.ct-name { font-size: 0.88rem; font-weight: 400; }
+
+/* ── ANIMATIONS ── */
+.reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.6s, transform 0.6s; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 900px) {
+  nav { padding: 1.2rem 2rem; }
+  nav.scrolled { padding: 1rem 2rem; }
+  .nav-links, .nav-btn { display: none; }
+  .hero { padding: 0 2rem 5rem; }
+  .hero-h1 { font-size: clamp(4rem, 15vw, 7rem); }
+  .hero-bottom { flex-direction: column; align-items: flex-start; }
+  .ba-grid { grid-template-columns: 1fr 1fr; }
+  .ba-item:last-child { display: none; }
+  .products-grid { grid-template-columns: 1fr 1fr; }
+  .course-layout { grid-template-columns: 1fr; }
+  .testi-grid { grid-template-columns: 1fr; }
+  .faq-layout { grid-template-columns: 1fr; gap: 3rem; }
+  .bundle-cta { grid-template-columns: 1fr; margin: 0 2rem 4rem; padding: 2.5rem; }
+  .bundle-price-block { text-align: left; }
+  .showcase, .shop, .course-section, .testimonials, .faq-section { padding: 4rem 2rem; }
+  .footer-inner { flex-direction: column; gap: 1.5rem; text-align: center; }
+  footer { padding: 2.5rem 2rem 1.5rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ── NAV ── -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">FRAME<span>.</span></a>
+  <ul class="nav-links">
+    <li><a href="#presets">Presets</a></li>
+    <li><a href="#course">Course</a></li>
+    <li><a href="#showcase">Results</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+  <a href="#presets" class="nav-btn">Shop Now</a>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-counter">
+    <div class="hero-counter-num">12K</div>
+    <div class="hero-counter-label">Creators Elevated</div>
+  </div>
+  <div class="hero-tag">Photo & Video Editing</div>
+  <h1 class="hero-h1">
+    EDIT<br>
+    LIKE YOU<br>
+    <span class="outline">MEAN</span> <span class="accent">IT.</span>
+  </h1>
+  <div class="hero-bottom">
+    <p class="hero-desc"><strong>Professional-grade presets and an in-depth editing course</strong> built for creators who are serious about their visual signature. No more guessing — just stunning results.</p>
+    <div class="hero-actions">
+      <a href="#course" class="btn-orange">Get the Course <span>→</span></a>
+      <a href="#presets" class="btn-ghost">Browse Presets</a>
+    </div>
+  </div>
+  <div class="hero-scroll"><span>Scroll</span><div class="scroll-dot"></div></div>
+</section>
+
+<!-- ── MARQUEE ── -->
+<div class="marquee-bar">
+  <div class="marquee-inner" id="marqueeInner">
+    <span class="marquee-item">Lightroom Presets <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Capture One Styles <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Video LUTs <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Photoshop Actions <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Color Grading Course <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Retouching Masterclass <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Mobile Editing <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Instant Download <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Lightroom Presets <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Capture One Styles <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Video LUTs <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Photoshop Actions <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Color Grading Course <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Retouching Masterclass <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Mobile Editing <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Instant Download <span class="marquee-dot">✦</span></span>
+  </div>
+</div>
+
+<!-- ── SHOWCASE ── -->
+<section class="showcase" id="showcase">
+  <div class="section-eyebrow">Before / After</div>
+  <h2 class="section-title">See the <em>transformation.</em></h2>
+  <p class="section-sub">Hover over each image to see a live before/after preview of each preset in action.</p>
+  <div class="ba-grid">
+    <div class="ba-item">
+      <div class="ba-before"><div class="photo-shape"></div></div>
+      <div class="ba-after"></div>
+      <span class="ba-label ba-label-before">Before</span>
+      <span class="ba-label ba-label-after">After</span>
+      <div class="ba-preset-name">
+        <h4>Ember Tone</h4>
+        <span>Warm · Cinematic</span>
+      </div>
+      <div class="ba-hover-hint">hover →</div>
+    </div>
+    <div class="ba-item">
+      <div class="ba-before"><div class="photo-shape"></div></div>
+      <div class="ba-after"></div>
+      <span class="ba-label ba-label-before">Before</span>
+      <span class="ba-label ba-label-after">After</span>
+      <div class="ba-preset-name">
+        <h4>Arctic Fade</h4>
+        <span>Cool · Moody</span>
+      </div>
+      <div class="ba-hover-hint">hover →</div>
+    </div>
+    <div class="ba-item">
+      <div class="ba-before"><div class="photo-shape"></div></div>
+      <div class="ba-after"></div>
+      <span class="ba-label ba-label-before">Before</span>
+      <span class="ba-label ba-label-after">After</span>
+      <div class="ba-preset-name">
+        <h4>Golden Hour</h4>
+        <span>Rich · Analog</span>
+      </div>
+      <div class="ba-hover-hint">hover →</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PRESET SHOP ── -->
+<section class="shop" id="presets">
+  <div class="shop-header">
+    <div>
+      <div class="section-eyebrow">Instant Download</div>
+      <h2 class="section-title">Shop <em>Presets</em></h2>
+    </div>
+    <div class="filter-tabs">
+      <button class="filter-tab active" onclick="filterProducts(this, 'all')">All</button>
+      <button class="filter-tab" onclick="filterProducts(this, 'lightroom')">Lightroom</button>
+      <button class="filter-tab" onclick="filterProducts(this, 'lut')">LUTs</button>
+      <button class="filter-tab" onclick="filterProducts(this, 'bundle')">Bundles</button>
+    </div>
+  </div>
+  <div class="products-grid" id="productsGrid">
+
+    <div class="product-card" data-category="lightroom">
+      <div class="product-thumb">
+        <div class="product-thumb-bg"></div>
+        <span class="product-badge badge-best">Best Seller</span>
+      </div>
+      <div class="product-body">
+        <div class="product-type">Lightroom · 15 Presets</div>
+        <h3 class="product-name">Ember Collection</h3>
+        <p class="product-desc">Warm, cinematic tones with rich shadows and lifted highlights. Perfect for portraits and lifestyle.</p>
+        <div class="product-meta">
+          <div class="product-price"><span class="old">$38</span>$24</div>
+          <div class="product-rating">
+            <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+            <span class="rating-count">(412)</span>
+          </div>
+        </div>
+        <div class="product-includes">
+          <span class="include-tag">Desktop + Mobile</span>
+          <span class="include-tag">DNG + XMP</span>
+          <span class="include-tag">Video Guide</span>
+        </div>
+        <button class="btn-add" onclick="addToCart(this, 'Ember Collection')">Add to Cart</button>
+      </div>
+    </div>
+
+    <div class="product-card" data-category="lut">
+      <div class="product-thumb">
+        <div class="product-thumb-bg"></div>
+        <span class="product-badge badge-new">New</span>
+      </div>
+      <div class="product-body">
+        <div class="product-type">Video LUTs · 20 Looks</div>
+        <h3 class="product-name">Arctic Film Pack</h3>
+        <p class="product-desc">Cool, desaturated film looks for video content. Works in Premiere, Final Cut, DaVinci & more.</p>
+        <div class="product-meta">
+          <div class="product-price">$32</div>
+          <div class="product-rating">
+            <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+            <span class="rating-count">(187)</span>
+          </div>
+        </div>
+        <div class="product-includes">
+          <span class="include-tag">.CUBE + .3DL</span>
+          <span class="include-tag">All NLEs</span>
+          <span class="include-tag">Install Guide</span>
+        </div>
+        <button class="btn-add" onclick="addToCart(this, 'Arctic Film Pack')">Add to Cart</button>
+      </div>
+    </div>
+
+    <div class="product-card" data-category="lightroom">
+      <div class="product-thumb">
+        <div class="product-thumb-bg"></div>
+      </div>
+      <div class="product-body">
+        <div class="product-type">Lightroom · 12 Presets</div>
+        <h3 class="product-name">Golden Hour Set</h3>
+        <p class="product-desc">Analog-inspired warmth that mimics classic film stocks. Rich oranges, balanced shadows.</p>
+        <div class="product-meta">
+          <div class="product-price">$19</div>
+          <div class="product-rating">
+            <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star" style="color:var(--muted)">★</span>
+            <span class="rating-count">(94)</span>
+          </div>
+        </div>
+        <div class="product-includes">
+          <span class="include-tag">Desktop + Mobile</span>
+          <span class="include-tag">XMP Files</span>
+        </div>
+        <button class="btn-add" onclick="addToCart(this, 'Golden Hour Set')">Add to Cart</button>
+      </div>
+    </div>
+
+    <div class="product-card" data-category="lut">
+      <div class="product-thumb">
+        <div class="product-thumb-bg"></div>
+      </div>
+      <div class="product-body">
+        <div class="product-type">Video LUTs · 10 Looks</div>
+        <h3 class="product-name">Moody Cinema</h3>
+        <p class="product-desc">Dark, contrasty grade with lifted blacks and teal-orange split toning for dramatic footage.</p>
+        <div class="product-meta">
+          <div class="product-price">$22</div>
+          <div class="product-rating">
+            <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+            <span class="rating-count">(221)</span>
+          </div>
+        </div>
+        <div class="product-includes">
+          <span class="include-tag">.CUBE Files</span>
+          <span class="include-tag">Video Tutorial</span>
+        </div>
+        <button class="btn-add" onclick="addToCart(this, 'Moody Cinema')">Add to Cart</button>
+      </div>
+    </div>
+
+    <div class="product-card" data-category="bundle">
+      <div class="product-thumb">
+        <div class="product-thumb-bg"></div>
+        <span class="product-badge badge-sale">Save 40%</span>
+      </div>
+      <div class="product-body">
+        <div class="product-type">Bundle · 50+ Items</div>
+        <h3 class="product-name">Creator Bundle</h3>
+        <p class="product-desc">Everything you need — all Lightroom presets, all LUTs, and bonus Photoshop actions in one pack.</p>
+        <div class="product-meta">
+          <div class="product-price"><span class="old">$120</span>$72</div>
+          <div class="product-rating">
+            <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+            <span class="rating-count">(543)</span>
+          </div>
+        </div>
+        <div class="product-includes">
+          <span class="include-tag">All Formats</span>
+          <span class="include-tag">Lifetime Access</span>
+          <span class="include-tag">Free Updates</span>
+        </div>
+        <button class="btn-add" onclick="addToCart(this, 'Creator Bundle')">Add to Cart</button>
+      </div>
+    </div>
+
+    <div class="product-card" data-category="lightroom">
+      <div class="product-thumb">
+        <div class="product-thumb-bg"></div>
+      </div>
+      <div class="product-body">
+        <div class="product-type">Lightroom · 8 Presets</div>
+        <h3 class="product-name">Deep Red Edit</h3>
+        <p class="product-desc">Bold, saturated reds with muted complementaries. Designed for fashion and editorial photography.</p>
+        <div class="product-meta">
+          <div class="product-price">$18</div>
+          <div class="product-rating">
+            <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star" style="color:var(--muted)">★</span>
+            <span class="rating-count">(76)</span>
+          </div>
+        </div>
+        <div class="product-includes">
+          <span class="include-tag">Desktop + Mobile</span>
+          <span class="include-tag">XMP Files</span>
+        </div>
+        <button class="btn-add" onclick="addToCart(this, 'Deep Red Edit')">Add to Cart</button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── COURSE ── -->
+<section class="course-section" id="course">
+  <div class="course-layout">
+    <div class="course-visual">
+      <div class="course-card-main">
+        <div class="course-thumb"></div>
+        <div class="course-progress-bar"></div>
+        <div class="course-info">
+          <h4>Complete Color Grading Masterclass</h4>
+          <p>From raw file to final export — every step, every tool, every technique.</p>
+        </div>
+      </div>
+      <div class="floating-stat">
+        <div class="fs-icon">▶</div>
+        <div class="fs-info"><strong>47</strong><span>Video Lessons</span></div>
+      </div>
+      <div class="floating-stat">
+        <div class="fs-icon">★</div>
+        <div class="fs-info"><strong>4.9</strong><span>Avg. Rating</span></div>
+      </div>
+    </div>
+    <div class="course-content">
+      <div class="section-eyebrow">Signature Course</div>
+      <h2 class="section-title">Master <em>editing</em><br>from scratch.</h2>
+      <p class="section-sub" style="margin-bottom:0">Go from inconsistent edits to a signature style that clients and followers recognise instantly.</p>
+      <div class="curriculum">
+        <div class="curriculum-item">
+          <span class="ci-num">01</span>
+          <div class="ci-info"><h5>Understanding Light & Colour Theory</h5><p>The foundation every editor needs — free preview</p></div>
+          <span class="ci-duration">24 MIN</span>
+        </div>
+        <div class="curriculum-item">
+          <span class="ci-num">02</span>
+          <div class="ci-info"><h5>Lightroom Workflow Deep-Dive</h5><p>Catalogue, culling, panel-by-panel mastery</p></div>
+          <span class="ci-duration">1H 12M</span>
+        </div>
+        <div class="curriculum-item">
+          <span class="ci-num">03</span>
+          <div class="ci-info"><h5>Cinematic Colour Grading</h5><p>Film emulation, split toning, HSL secrets</p></div>
+          <span class="ci-duration">58 MIN</span>
+        </div>
+        <div class="curriculum-item">
+          <span class="ci-num">04</span>
+          <div class="ci-info"><h5>Skin Retouching & Masking</h5><p>Professional retouching without the plastic look</p></div>
+          <span class="ci-lock">🔒</span>
+        </div>
+        <div class="curriculum-item">
+          <span class="ci-num">05</span>
+          <div class="ci-info"><h5>Video Colour in DaVinci & Premiere</h5><p>Full grade pipeline for video creators</p></div>
+          <span class="ci-lock">🔒</span>
+        </div>
+        <div class="curriculum-item">
+          <span class="ci-num">06</span>
+          <div class="ci-info"><h5>Building Your Signature Style</h5><p>Exporting, batching & creating your own presets</p></div>
+          <span class="ci-lock">🔒</span>
+        </div>
+      </div>
+      <div class="course-cta-box">
+        <div class="course-price-block">
+          <span class="course-price-old">$199</span>
+          <span class="course-price-main">$97</span>
+          <span class="course-price-save">Save $102 — limited time</span>
+        </div>
+        <p>Lifetime access · 6+ hours of video · Source files included · Closed captions · Updates forever · 30-day money-back guarantee.</p>
+        <a href="#" class="btn-orange" style="display:block;text-align:center;" onclick="addToCart(null,'Editing Masterclass Course')">Enroll Now — $97</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TESTIMONIALS ── -->
+<section class="testimonials">
+  <div class="section-eyebrow">Social Proof</div>
+  <h2 class="section-title">12,000+ creators <em>love</em> it.</h2>
+  <div class="testi-grid">
+    <div class="testi-card">
+      <div class="testi-stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+      <p class="testi-text">The Ember presets changed the entire feel of my feed overnight. My engagement doubled in the first week. I genuinely can't edit without them now.</p>
+      <div class="testi-author">
+        <div class="testi-avatar av1">JM</div>
+        <div><div class="testi-name">Jake Morrison</div><div class="testi-handle">@jakemphoto · 82K followers</div></div>
+      </div>
+    </div>
+    <div class="testi-card" style="transition-delay:0.1s">
+      <div class="testi-stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+      <p class="testi-text">I've bought a lot of courses. This is the only one I actually finished — and the only one that actually changed how I think about colour.</p>
+      <div class="testi-author">
+        <div class="testi-avatar av2">SC</div>
+        <div><div class="testi-name">Sofia Chen</div><div class="testi-handle">@sofiacreates · Filmmaker</div></div>
+      </div>
+    </div>
+    <div class="testi-card" style="transition-delay:0.2s">
+      <div class="testi-stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+      <p class="testi-text">The LUT pack is insane value. I use Arctic Film on literally every client video now. Super easy to apply and clients always notice the difference.</p>
+      <div class="testi-author">
+        <div class="testi-avatar av3">MR</div>
+        <div><div class="testi-name">Marcus Reid</div><div class="testi-handle">@marcusreid.film · Videographer</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── BUNDLE CTA ── -->
+<div class="bundle-cta reveal">
+  <div>
+    <div class="bundle-cta-tag">Best Value ✦ Limited Offer</div>
+    <h2>COURSE +<br>ALL PRESETS</h2>
+    <p>Get the complete Editing Masterclass course plus every preset pack and LUT collection — everything in one place, at one price. Lifetime access and all future updates included.</p>
+  </div>
+  <div class="bundle-price-block">
+    <span class="bundle-price-old">$319</span>
+    <div class="bundle-price">$149</div>
+    <span class="bundle-price-save">✦ You save $170</span>
+    <a href="#" class="btn-orange" onclick="addToCart(null,'Ultimate Bundle')">Get Everything →</a>
+  </div>
+</div>
+
+<!-- ── FAQ ── -->
+<section class="faq-section" id="faq">
+  <div class="faq-layout">
+    <div>
+      <div class="section-eyebrow">Questions</div>
+      <h2 class="section-title">Everything<br>you need to <em>know.</em></h2>
+      <p class="section-sub" style="margin-bottom:2rem">Can't find your answer? Email us at hello@framepresets.co</p>
+      <a href="mailto:hello@framepresets.co" class="btn-ghost">Contact Us →</a>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">What software do the presets work with? <span class="faq-toggle">+</span></div>
+        <div class="faq-a">Lightroom presets come in both XMP (desktop) and DNG (mobile) formats, compatible with Lightroom Classic, Lightroom CC, and the free mobile app. LUTs work in any software that supports .CUBE or .3DL files — Premiere Pro, Final Cut Pro, DaVinci Resolve, After Effects, and more.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">How do I download after purchase? <span class="faq-toggle">+</span></div>
+        <div class="faq-a">Immediately after checkout you'll receive an email with your unique download link. All files are delivered as a .zip archive. Downloads are available for life and re-downloadable at any time from your account dashboard.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">Is the course suitable for beginners? <span class="faq-toggle">+</span></div>
+        <div class="faq-a">Yes. The course starts from the very basics of light and colour theory before moving into the tools. Whether you've never opened Lightroom or you've been editing for years but feel stuck, the course meets you where you are.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">Do presets work on every photo? <span class="faq-toggle">+</span></div>
+        <div class="faq-a">Presets are a starting point — they're designed to work beautifully on well-exposed shots, but every photo is different. Each preset typically needs 1–2 small tweaks for your specific image and lighting. The included guide walks you through this.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">What is your refund policy? <span class="faq-toggle">+</span></div>
+        <div class="faq-a">We offer a 30-day money-back guarantee on the course, no questions asked. Due to the digital nature of preset files, preset packs are non-refundable once downloaded — but we're confident you'll love them.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">Will I get future updates? <span class="faq-toggle">+</span></div>
+        <div class="faq-a">Yes — all purchases include free updates forever. When we release new presets or update the course with new modules, you'll get access automatically at no extra cost.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">FRAME<span>.</span></div>
+    <div class="footer-links-row">
+      <a href="#">About</a>
+      <a href="#">Affiliate</a>
+      <a href="#">Terms</a>
+      <a href="#">Privacy</a>
+      <a href="mailto:hello@framepresets.co">Contact</a>
+    </div>
+    <div class="footer-social">
+      <a href="#" aria-label="Instagram">IG</a>
+      <a href="#" aria-label="TikTok">TT</a>
+      <a href="#" aria-label="YouTube">YT</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2024 FRAME Editing. All rights reserved.</p>
+    <p class="footer-made">Secure payments via <span>Stripe</span></p>
+  </div>
+</footer>
+
+<!-- CART TOAST -->
+<div class="cart-toast" id="cartToast">
+  <div class="ct-title">✓ Added to cart</div>
+  <div class="ct-name" id="cartToastName"></div>
+</div>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx+'px'; cursor.style.top = my+'px'; });
+  function animateRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  // Navbar
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => navbar.classList.toggle('scrolled', scrollY > 60));
+
+  // Intersection observer
+  const obs = new IntersectionObserver(entries => entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); }), { threshold: 0.12 });
+  document.querySelectorAll('.product-card, .testi-card, .reveal').forEach(el => obs.observe(el));
+
+  // FAQ
+  function toggleFaq(el) {
+    const item = el.parentElement;
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  }
+
+  // Filter tabs
+  function filterProducts(btn, cat) {
+    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.product-card').forEach(card => {
+      const show = cat === 'all' || card.dataset.category === cat;
+      card.style.display = show ? '' : 'none';
+    });
+  }
+
+  // Add to cart
+  let cartTimeout;
+  function addToCart(btn, name) {
+    if (btn) {
+      btn.classList.add('added');
+      setTimeout(() => btn.classList.remove('added'), 2200);
+    }
+    const toast = document.getElementById('cartToast');
+    document.getElementById('cartToastName').textContent = name;
+    toast.classList.add('show');
+    clearTimeout(cartTimeout);
+    cartTimeout = setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+
+  // Smooth anchors
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const id = a.getAttribute('href').slice(1);
+      if (!id) return;
+      const el = document.getElementById(id);
+      if (el) { e.preventDefault(); el.scrollIntoView({ behavior: 'smooth' }); }
+    });
+  });
+</script>
+</body>
+</html>
